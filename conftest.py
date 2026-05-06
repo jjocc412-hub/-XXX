@@ -1,34 +1,50 @@
-#fixture核心
 import pytest
 from api.login_api import login_api
 from api.order_api import create_order_api
+from common.logger import logger
 
-#1.登录
+# 👉 1. 登录
 @pytest.fixture(scope="session")
 def login():
-    res = login_api('test','123456')
-    token = str(res.get('id'))
+    logger.info("开始登录获取 token")
+
+    res = login_api('test', '123456')
+    data = res.json()
+
+    token = str(data.get('id'))
+
+    logger.info(f"获取 token 成功: {token}")
+
     return token
+
 # 👉 2. headers
 @pytest.fixture
 def headers(login):
     return {
         "Authorization": f"Bearer {login}"
     }
-# 👉 3. 创建订单
+
+
+# 👉 3. 读取数据
 import json
 import os
 
 def load_data():
-    base_dir = os.path.dirname(__file__)  # 当前文件目录
+    base_dir = os.path.dirname(__file__)
     file_path = os.path.join(base_dir, "data", "order_data.json")
 
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
-@pytest.fixture(params=load_data())
 
+
+# 👉 4. 创建订单
+@pytest.fixture(params=load_data())
 def order_id(headers, request):
     token = headers["Authorization"].split(" ")[1]
 
-    res = create_order_api(token,request.param)
-    return res.get("id")
+    res = create_order_api(token, request.param)
+
+    data = res.json()   # ✅ 必须加
+    return data.get("id")
+
+

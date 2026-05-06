@@ -1,4 +1,5 @@
 # testcases/test_order_id.py
+
 import allure
 import pytest
 from api.order_api import get_order_api
@@ -22,15 +23,16 @@ class TestOrderFlow:
             real_post_id = 1 if order_id > 100 else order_id
             token = headers["Authorization"].split(" ")[1]
 
-            get_res = get_order_api(real_post_id, token)
+            res = get_order_api(real_post_id, token)
 
-            # 把响应添加到报告中
+            data = res.json()   # ✅ 必须在这里解析
+
             allure.attach(
-                str(get_res),
+                str(data),
                 "查询接口响应",
                 allure.attachment_type.JSON
             )
 
         with allure.step("3. 断言验证"):
-            assert "id" in get_res, "响应缺少 id 字段"
-            assert get_res["id"] == real_post_id, f"期望ID: {real_post_id}, 实际ID: {get_res['id']}"
+            assert "id" in data, "响应缺少 id 字段"
+            assert data["id"] == real_post_id, f"期望ID: {real_post_id}, 实际ID: {data['id']}"
