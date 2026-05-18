@@ -1,4 +1,5 @@
 import pytest
+import pymysql
 from api.login_api import login_api
 from api.order_api import create_order_api
 from common.logger import logger
@@ -47,4 +48,17 @@ def order_id(headers, request):
     data = res.json()   # ✅ 必须加
     return data.get("id")
 
+@pytest.fixture(scope="function")
+def db_client():
+    conn = pymysql.connect(
+        host="127.0.0.1", port=3306,
+        user="root", password="Ab081579",  # ⚠️ 替换密码
+        database="test_db", charset="utf8mb4",
+        cursorclass=pymysql.cursors.DictCursor,
+        autocommit=False
+    )
+    yield conn
+    # 🔑 核心：测试结束自动回滚，数据不落地（面试必考点）
+    conn.rollback()
+    conn.close()
 
