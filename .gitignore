@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+
+# Runtime files
+logs/
+common/logs/
+*.log
+
+# Test reports
+reports/*
+!reports/.gitkeep
+report.html
+allure-report/
+allure-results/
+
+# Local config
+.env
+.env.*
+!.env.example
+
+# System files
+.DS_Store
+Thumbs.db

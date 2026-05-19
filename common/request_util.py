@@ -1,5 +1,7 @@
-import requests
 import time
+
+import requests
+
 from common.logger import logger
 
 
@@ -8,14 +10,13 @@ def send_request(method, url, name=None, **kwargs):
     logger.info(f"[请求方式] {method}")
     logger.info(f"[请求地址] {url}")
 
-    # 👉 参数属于调试信息
     if kwargs:
         logger.debug(f"[请求参数] {kwargs}")
 
     start = time.time()
 
     try:
-        res = requests.request(
+        response = requests.request(
             method=method,
             url=url,
             timeout=5,
@@ -23,23 +24,20 @@ def send_request(method, url, name=None, **kwargs):
             **kwargs
         )
 
-        end = time.time()
+        elapsed = time.time() - start
+        logger.info(f"[响应状态码] {response.status_code}")
+        logger.info(f"[接口耗时] {elapsed:.3f}s")
 
-        logger.info(f"[响应状态码] {res.status_code}")
-        logger.info(f"[接口耗时] {end - start:.3f}s")
-
-        # 👉 响应内容也应该是 DEBUG
         try:
-            logger.debug(f"[响应内容] {res.json()}")
-        except:
-            logger.debug(f"[响应内容] {res.text}")
+            logger.debug(f"[响应内容] {response.json()}")
+        except ValueError:
+            logger.debug(f"[响应内容] {response.text}")
 
-        # 👉 非200可以加 warning
-        if res.status_code >= 400:
-            logger.warning(f"[异常响应] 状态码异常: {res.status_code}")
+        if response.status_code >= 400:
+            logger.warning(f"[异常响应] 状态码异常: {response.status_code}")
 
-        return res
+        return response
 
-    except Exception as e:
-        logger.error(f"[请求异常] {e}")
+    except Exception as exc:
+        logger.error(f"[请求异常] {exc}")
         raise

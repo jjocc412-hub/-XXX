@@ -1,0 +1,95 @@
+接口自动化测试框架工程化完善记录
+================================
+
+一、新增了什么
+--------------
+1. 新增 README.md
+   - 说明项目用途、目录结构、安装步骤、运行命令和 CI 行为。
+   - 让 GitHub 首页更像一个正式项目，方便面试官快速了解项目。
+
+2. 新增 requirements.txt
+   - 固定项目依赖：pytest、requests、pymysql、pytest-html、allure-pytest、python-dotenv。
+   - 以后新电脑或 GitHub Actions 都能按同一套依赖安装。
+
+3. 新增 pytest.ini
+   - 统一 pytest 的用例发现规则。
+   - 注册 api、db 两个 marker，避免 marker 警告，也方便分类运行测试。
+
+4. 新增 .gitignore
+   - 忽略虚拟环境、缓存、IDE 配置、日志、测试报告和本地 .env。
+   - 正式项目不应该提交这些本地运行产物。
+
+5. 新增 .env.example
+   - 给出 BASE_URL 和数据库配置示例。
+   - 真正的密码放在本地 .env 或系统环境变量中，不提交到 GitHub。
+
+6. 新增 common/config.py
+   - 统一读取 BASE_URL 和数据库配置。
+   - API 封装和数据库连接不再各自硬编码配置。
+
+7. 新增 reports/.gitkeep
+   - 保留报告目录结构，但不提交真实运行生成的报告文件。
+
+二、修改了什么
+--------------
+1. 修复中文乱码
+   - 整理了代码中的中文注释、日志、Allure 标题和断言提示。
+   - 让代码在 GitHub 上阅读更清晰。
+
+2. 移除硬编码数据库密码
+   - 原来代码中直接写了 MySQL 密码。
+   - 现在改为读取 DB_PASSWORD，降低敏感信息泄露风险。
+
+3. 统一 BASE_URL
+   - login_api.py 和 order_api.py 改为从 common/config.py 读取 BASE_URL。
+   - 后续切换测试环境时只需要改环境变量。
+
+4. 优化数据库测试
+   - test_db_demo.py 增加 db marker。
+   - 未配置数据库密码时自动跳过，避免 CI 或无数据库电脑上直接失败。
+
+5. 优化请求工具
+   - common/request_util.py 保留统一请求、日志、耗时、异常响应记录。
+   - 将响应内容记录为 DEBUG，普通运行时控制台更干净。
+
+6. 优化 GitHub Actions
+   - CI 安装 requirements.txt。
+   - 默认运行 api 用例。
+   - 上传 HTML 报告和 Allure 原始结果，便于在 GitHub 页面查看。
+
+三、清理了什么
+--------------
+1. 从 Git 追踪中移除 .idea
+   - IDE 配置属于个人开发环境，不适合提交到正式仓库。
+
+2. 从 Git 追踪中移除 __pycache__
+   - Python 缓存文件会自动生成，不属于源码。
+
+3. 从 Git 追踪中移除 logs 和 common/logs
+   - 日志是运行产物，应保留在本地，不提交到 GitHub。
+
+4. 忽略 .venv、.pytest_cache、reports 下的运行结果
+   - 这些文件由环境或测试运行生成，不应该污染仓库。
+
+四、以后怎么运行
+----------------
+1. 安装依赖
+   python -m pip install -r requirements.txt
+
+2. 只运行接口测试
+   python -m pytest -m api
+
+3. 运行接口测试并生成 HTML 报告
+   python -m pytest -m api --html=reports/report.html --self-contained-html
+
+4. 运行数据库测试
+   - 先复制 .env.example 为 .env。
+   - 填写 DB_PASSWORD、DB_NAME 等数据库配置。
+   - 执行：python -m pytest -m db
+
+五、这次完善的学习重点
+----------------------
+1. 自动化测试项目不仅要能跑，还要有清晰的工程结构。
+2. 配置、密码、日志、缓存、报告要分清楚哪些能提交，哪些只能留在本地。
+3. pytest marker 可以把接口测试和数据库测试分组，CI 可以只跑稳定、不依赖本地环境的用例。
+4. README、requirements.txt、pytest.ini、.gitignore 是一个 Python 项目非常重要的基础文件。
